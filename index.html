@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday 🎉</title>
+  <style>
+    :root {
+      --bg1: #0f2027;
+      --bg2: #203a43;
+      --bg3: #2c5364;
+      --accent: #ffd166;
+      --pink: #ff6b6b;
+      --green: #06d6a0;
+      --blue: #4dabf7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .center {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .card {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px 28px 44px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 56px);
+      margin: 0 0 12px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .type {
+      font-size: clamp(16px, 3.2vw, 22px);
+      opacity: 0.95;
+      min-height: 2.2em;
+    }
+
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #041b2d;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    button:hover { transform: translateY(-2px) scale(1.02); }
+    button:active { transform: translateY(0) scale(0.98); }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      opacity: 0.6;
+      font-size: 12px;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="center">
+    <div class="card">
+      <h1>Happy <span>Birthday</span> 🎂</h1>
+      <div class="type" id="type"></div>
+      <div class="actions">
+        <button class="btn-primary" id="celebrate">Celebrate</button>
+        <button class="btn-secondary" id="surprise">One more surprise</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Made with care. Best viewed fullscreen.</div>
+
+  <script>
+    const messages = [
+      "Today is about you. No noise. No pressure. Just joy.",
+      "Another year stronger, smarter, and more you.",
+      "May your wins be loud and your worries be quiet.",
+      "Keep chasing what matters. You are doing fine.",
+      "Now breathe, smile, and enjoy your day."
+    ];
+
+    const typeEl = document.getElementById('type');
+    let mi = 0, ci = 0, deleting = false;
+
+    function typeLoop() {
+      const text = messages[mi];
+      if (!deleting) {
+        typeEl.textContent = text.slice(0, ++ci);
+        if (ci === text.length) setTimeout(() => deleting = true, 1200);
+      } else {
+        typeEl.textContent = text.slice(0, --ci);
+        if (ci === 0) { deleting = false; mi = (mi + 1) % messages.length; }
+      }
+      setTimeout(typeLoop, deleting ? 40 : 60);
+    }
+    typeLoop();
+
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() {
+      W = canvas.width = window.innerWidth * devicePixelRatio;
+      H = canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const confetti = [];
+    function spawn(n = 120) {
+      for (let i = 0; i < n; i++) {
+        confetti.push({
+          x: Math.random() * window.innerWidth,
+          y: -20,
+          r: Math.random() * 6 + 4,
+          s: Math.random() * 3 + 2,
+          a: Math.random() * Math.PI * 2,
+          w: Math.random() * 0.02 + 0.01,
+          c: `hsl(${Math.random()*360}, 90%, 60%)`
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.y += p.s;
+        p.a += p.w;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r);
+        ctx.restore();
+        if (p.y > window.innerHeight + 40) confetti.splice(i, 1);
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.getElementById('celebrate').addEventListener('click', () => spawn(180));
+    document.getElementById('surprise').addEventListener('click', () => {
+      spawn(260);
+      document.querySelector('.card').style.boxShadow = '0 0 0 rgba(0,0,0,0)';
+      setTimeout(() => document.querySelector('.card').style.boxShadow = '0 20px 60px rgba(0,0,0,0.35)', 300);
+    });
+
+    spawn(120);
+  </script>
+</body>
+</html>
